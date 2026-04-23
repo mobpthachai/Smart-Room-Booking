@@ -12,24 +12,19 @@ function LoginPage() {
     const [error, setError] = useState("");
 
     const router = useRouter();
-    const { data: session, status } = useSession();
+    const { data: session, status } = useSession(); // ✅ เพิ่ม status
 
     useEffect(() => {
-      if (status === "authenticated") {
-        router.replace("/");
-      }
-    }, [status, router]);
-    useEffect(() => {
-    if (session) {
-      // ตรวจสอบ Role จากฐานข้อมูลผ่าน Session
-      if (session.user.role === "admin") {
-        router.replace("/admin/admin-dashboard"); // ถ้าเป็น Admin ส่งไปหน้าจัดการ
-      } else {
-        router.replace("/"); // ถ้าเป็น User ปกติส่งไปหน้าแรก
-      }
-    }
-  }, [session, router]);
+      if (status === "loading") return; // ⛔ รอ session โหลดก่อน
 
+      if (session) {
+        if (session.user.role === "admin") {
+          router.replace("/admin/manage-rooms");
+        } else {
+          router.replace("/");
+        }
+      }
+    }, [session, status, router]);
 
     const handlesubmit = async (e) =>{
         e.preventDefault();
@@ -46,8 +41,7 @@ function LoginPage() {
                 return;
             }
 
-            router.push("/");
-
+            // ❗ ไม่ต้อง router.push แล้ว
         }catch(error){
             console.log(error)
         }
@@ -67,10 +61,24 @@ function LoginPage() {
 
           <hr className='my-3'/>
 
-          <input onChange={(e) => setEmail(e.target.value)} className='block bg-gray-500 p-2 my-2 rounded-md' type="email" placeholder='Enter your Email' />
-          <input onChange={(e) => setPassword(e.target.value)} className='block bg-gray-500 p-2 my-2 rounded-md' type="password" placeholder='Enter your Password' />
+          <input 
+            onChange={(e) => setEmail(e.target.value)} 
+            className='block bg-gray-500 p-2 my-2 rounded-md' 
+            type="email" 
+            placeholder='Enter your Email' 
+          />
 
-          <button type="submit" className='bg-green-500 p-2 rounded-md text-white'>
+          <input 
+            onChange={(e) => setPassword(e.target.value)} 
+            className='block bg-gray-500 p-2 my-2 rounded-md' 
+            type="password" 
+            placeholder='Enter your Password' 
+          />
+
+          <button 
+            type="submit" 
+            className='cursor-pointer bg-green-500 p-2 rounded-md text-white'
+          >
             Sign In
           </button>
 

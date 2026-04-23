@@ -8,13 +8,19 @@ function Navbar({ session }) {
   const navItem = "px-4 py-2 rounded-md text-sm font-medium transition hover:bg-gray-700"
   const buttonItem = "px-4 py-2 rounded-md text-sm font-medium transition"
 
+  // เช็คว่าเป็น Admin หรือไม่
+  const isAdmin = session?.user?.role === "admin";
+
   return (
     <nav className='bg-[#1f2937] text-white shadow-md'>
       <div className='container mx-auto px-6 py-4 flex justify-between items-center'>
         
-        {/* Logo */}
-        <Link href="/" className='text-xl font-semibold tracking-wide'>
-          User: {session?.user?.name}
+        {/* Logo - ถ้าเป็น Admin ให้กดแล้วไปหน้าจัดการห้อง */}
+        <Link 
+          href={isAdmin ? "/admin/manage-rooms" : "/"} 
+          className='text-xl font-semibold tracking-wide hover:text-green-400 transition'
+        >
+          {isAdmin ? "🛡️ Admin Panel" : "🏠 Smart Booking"}
         </Link>
 
         {/* Menu */}
@@ -34,16 +40,19 @@ function Navbar({ session }) {
             </>
           ) : (
             <>
-              
-
-              {/* Profile */}
+              {/* Profile / Admin Dashboard */}
               <li>
                 <Link 
-                  href="/"
-                  className={`${navItem} bg-gray-600 hover:bg-gray-700`}
+                  href={isAdmin ? "/admin/manage-rooms" : "/"}
+                  className={`${navItem} ${isAdmin ? 'bg-purple-600 hover:bg-purple-700' : 'bg-gray-600 hover:bg-gray-700'}`}
                 >
-                  Profile
+                  {isAdmin ? "Manage Rooms" : "My Profile"}
                 </Link>
+              </li>
+
+              {/* แสดงชื่อผู้ใช้ (ตกแต่งเพิ่มเล็กน้อย) */}
+              <li className="px-3 text-gray-400 text-sm">
+                | {session?.user?.name} ({session?.user?.role})
               </li>
 
               {/* Logout */}
